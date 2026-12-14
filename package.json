@@ -1,0 +1,35 @@
+{
+  "name": "imap-mcp-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gateway OAuth 2.1 (somente leitura) na frente do email-mcp, para usar uma caixa IMAP como conector personalizado no Claude.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "start": "node --env-file=.env.gateway src/server.js",
+    "email-mcp": "node --env-file=.env.email-mcp email-mcp/server.js",
+    "setup": "node scripts/setup.js",
+    "revoke": "node --env-file=.env.gateway scripts/revoke.js",
+    "test": "node --test --test-reporter=spec test/unit test/integration",
+    "test:e2e": "node --test --test-reporter=spec --test-timeout=180000 test/e2e",
+    "test:all": "npm test && npm run test:e2e",
+    "check": "node --env-file=.env.gateway scripts/check.js"
+  },
+  "dependencies": {
+    "@codefuturist/email-mcp": "0.6.0",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "imapflow": "2.14.0",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "nodemailer": "^10.6.7"
+  }
+}
