@@ -1,0 +1,36 @@
+# Bloco para o Caddyfile (Caddy cuida do certificado sozinho).
+# Troque mcp.seudominio.com pelo seu subdomínio.
+
+mcp.seudominio.com {
+	request_body {
+		max_size 4MB
+	}
+
+	# Login: abre no seu navegador, então fica aberto a qualquer IP.
+	@login path /authorize
+	handle @login {
+		reverse_proxy 127.0.0.1:3870
+	}
+
+	# O resto só o Claude chama, a partir dos IPs da Anthropic.
+	# Confira a faixa atual na documentação de conectores do Claude.
+	@anthropic remote_ip 160.79.104.0/21
+	handle @anthropic {
+		reverse_proxy 127.0.0.1:3870 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		respond 403
+	}
+
+	# Sem diretiva "log" aqui: o Caddy não grava acessos deste site.
+	# Se ligar o log, apague os cabeçalhos sensíveis:
+	# log {
+	# 	format filter {
+	# 		request>headers>Authorization delete
+	# 		request>headers>Cookie delete
+	# 	}
+	# }
+}
